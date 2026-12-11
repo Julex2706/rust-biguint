@@ -77,12 +77,6 @@ impl From<Vec<u32>> for Limbs {
     }
 }
 
-/// An arbitrary-precision, unsigned integer.
-#[derive(Clone, PartialEq, Eq, Hash)]
-pub struct BigUint {
-    limbs: Limbs,
-}
-
 // ---------------------------------------------------------------------------
 // Limb-level helpers
 // ---------------------------------------------------------------------------
@@ -186,6 +180,12 @@ fn zip_with(a: &[u32], b: &[u32], f: impl Fn(u32, u32) -> u32) -> Vec<u32> {
 // ---------------------------------------------------------------------------
 // BigUint core
 // ---------------------------------------------------------------------------
+
+/// An arbitrary-precision, unsigned integer.
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub struct BigUint {
+    limbs: Limbs,
+}
 
 impl BigUint {
     pub fn zero() -> Self {
