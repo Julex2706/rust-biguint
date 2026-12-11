@@ -46,8 +46,8 @@ impl Limbs {
     /// Mutates the underlying `Vec` freely, then restores the invariants.
     /// Panic safe.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Vec<u32>) -> R) -> R {
-        let mut guard = TrimOnDrop(&mut self.0);
-        f(&mut guard.0)
+        let guard = TrimOnDrop(&mut self.0);
+        f(guard.0)
     }
 
     pub fn into_vec(self) -> Vec<u32> {
