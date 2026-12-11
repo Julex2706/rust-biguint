@@ -19,6 +19,14 @@ use std::str::FromStr;
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct Limbs(Vec<u32>);
 
+struct TrimOnDrop<'a>(&'a mut Vec<u32>);
+
+impl Drop for TrimOnDrop<'_> {
+    fn drop(&mut self) {
+        Limbs::trim(self.0);
+    }
+}
+
 impl Limbs {
     /// Builds from raw limbs, stripping high zero limbs and inserting a zero if empty.
     pub fn new(mut limbs: Vec<u32>) -> Self {
@@ -36,10 +44,10 @@ impl Limbs {
     }
 
     /// Mutates the underlying `Vec` freely, then restores the invariants.
+    /// Panic safe.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Vec<u32>) -> R) -> R {
-        let result = f(&mut self.0);
-        Self::trim(&mut self.0);
-        result
+        let mut guard = TrimOnDrop(&mut self.0);
+        f(&mut guard.0)
     }
 
     pub fn into_vec(self) -> Vec<u32> {
